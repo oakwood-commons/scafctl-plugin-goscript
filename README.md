@@ -1,75 +1,113 @@
 # scafctl-plugin-goscript
 
-Yaegi-backed Go script provider for scafctl.
+Yaegi-backed Go script provider plugin for scafctl. Executes inline Go scripts
+in resolver, transform, and workflow action phases.
 
 ## Installation
 
-```bash
-# Build from source
-task build
+~~~bash
+# Build from source using scafctl actions.yaml
+scafctl run action build
 
 # Or download from releases
 gh release download --repo github.com/oakwood-commons/scafctl-plugin-goscript
-```
+~~~
 
 ## Usage
 
-Register this plugin in your scafctl configuration, then reference
-the `goscript` provider in your solutions. It can run as a `resolve`, `transform`,
-or `action` provider, similar to `exec`.
+Declare the `goscript` plugin in `bundle.plugins` and reference the **goscript**
+provider in resolvers, transforms, or workflow actions (see
+[examples/solution.yaml](examples/solution.yaml) and
+[examples/greeting/solution.yaml](examples/greeting/solution.yaml) for complete
+runnable examples):
 
-```yaml
-resolvers:
-  processData:
-    resolve:
-      with:
-        - provider: goscript
-          inputs:
-            script: |
-              package main
+~~~yaml
+bundle:
+  plugins:
+    - name: goscript
+      kind: provider
+      version: ">=0.1.0"
 
-              import "strings"
+spec:
+  resolvers:
+    processData:
+      resolve:
+        with:
+          - provider: goscript
+            inputs:
+              script: |
+                package main
 
-              func Run(input map[string]interface{}) (interface{}, error) {
-                  name, _ := input["name"].(string)
-                  return map[string]interface{}{
-                      "upper": strings.ToUpper(name),
-                      "length": len(name),
-                  }, nil
-              }
-            data:
-              name: hello
-```
+                import "strings"
+
+                func Run(input map[string]interface{}) (interface{}, error) {
+                	name, _ := input["name"].(string)
+                	return map[string]interface{}{
+                		"upper":  strings.ToUpper(name),
+                		"length": len(name),
+                	}, nil
+                }
+              data:
+                name: hello
+~~~
 
 The script must define `func Run(input map[string]interface{}) (interface{}, error)`.
-`script` is required and `data` is optional.
+`script` is required and `data` is optional (must be a string-keyed map when set).
+When used as a workflow `action`, `Run` should return a map containing `"success": true`
+to match the `CapabilityAction` output schema.
 
-For this plugin, the most reliable CLI smoke test is to install it from the sample solution and run that solution end to end:
+## Sample Solutions
 
-## Sample Solution
+Runnable examples live in [examples/solution.yaml](examples/solution.yaml) and
+[examples/greeting/solution.yaml](examples/greeting/solution.yaml):
 
-A runnable example lives in `./examples/greeting/solution.yaml`. It feeds static input into the `goscript` provider during `resolve` and prints the result with the built-in `message` action.
+~~~bash
+# Build and register the current binary in the local catalog for testing
+scafctl run action build
+scafctl build plugin --force --name goscript --kind provider --version 99.0.0 --platform "$(go env GOOS)/$(go env GOARCH)=dist/scafctl-plugin-goscript$(go env GOEXE)"
 
-```bash
-scafctl plugins install -f ./examples/greeting/solution.yaml
-scafctl run solution -f ./examples/greeting/solution.yaml
-```
-
-Expected output is a small object with a greeting, uppercased language, and uppercased topic list.
+# Validate and run the example solutions
+scafctl validate -f examples/solution.yaml
+scafctl run solution -f examples/solution.yaml
+scafctl run solution -f examples/greeting/solution.yaml
+~~~
 
 ## Development
 
-```bash
-task test
+Tasks are defined in [actions.yaml](actions.yaml) and executed with `scafctl`:
 
-task lint
+~~~bash
+# Run tests
+scafctl run action test
 
-# publish current build to local catalog
-task release:local VERSION=0.1.0
+# Run tests with coverage
+scafctl run action test-cover
 
-# create and push a signed git tag to trigger the release pipeline
-task release:tag VERSION=0.1.0
-```
+# Check formatting (gofmt -s)
+scafctl run action format-check
+
+# Run linter
+scafctl run action lint
+
+# Run linter with auto-fix
+scafctl run action lint-fix
+
+# Run benchmarks
+scafctl run action bench
+
+# Build plugin binary
+scafctl run action build
+
+# Clean build and coverage artifacts
+scafctl run action clean
+
+# Full local CI pipeline
+scafctl run action ci
+~~~
+
+Tagged `v*` pushes run automated multi-platform GoReleaser builds, OCI catalog
+publishing, keyless Cosign signing, and catalog index verification via
+GitHub Actions using the built-in `GITHUB_TOKEN`.
 
 ## Contributing
 
