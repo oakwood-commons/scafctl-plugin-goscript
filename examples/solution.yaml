@@ -1,0 +1,72 @@
+# Minimal runnable example exercising the goscript provider plugin.
+#
+# Local plugin setup (optional before publishing):
+#   scafctl run action build
+#   scafctl build plugin --force --name goscript --kind provider --version 99.0.0 --platform "$(go env GOOS)/$(go env GOARCH)=dist/scafctl-plugin-goscript$(go env GOEXE)"
+#
+# Validate / Run:
+#   scafctl validate -f examples/solution.yaml
+#   scafctl run solution -f examples/solution.yaml
+apiVersion: scafctl.io/v1
+kind: Solution
+
+metadata:
+  name: goscript-example
+  version: 1.0.0
+  displayName: Go Script Provider Example
+  description: Minimal example solution demonstrating inline Go script execution with the goscript provider plugin.
+  category: examples
+  tags:
+    - example
+    - goscript
+    - script
+
+bundle:
+  plugins:
+    - name: goscript
+      kind: provider
+      version: ">=0.1.0"
+
+spec:
+  resolvers:
+    input:
+      description: Static input object passed to the Go script
+      resolve:
+        with:
+          - provider: static
+            inputs:
+              value:
+                name: gopher
+                language: go
+
+    greeting:
+      description: Transform input fields using an inline Yaegi Go script
+      resolve:
+        with:
+          - provider: goscript
+            inputs:
+              script: |
+                package main
+
+                import "strings"
+
+                func Run(input map[string]interface{}) (interface{}, error) {
+                	name, _ := input["name"].(string)
+                	language, _ := input["language"].(string)
+                	return map[string]interface{}{
+                		"message":  "Hello, " + strings.ToUpper(name) + "!",
+                		"language": strings.ToUpper(language),
+                	}, nil
+                }
+              data:
+                rslvr: input
+
+  workflow:
+    actions:
+      report:
+        description: Print the transformed greeting
+        provider: message
+        inputs:
+          type: success
+          message:
+            expr: '_.greeting.message + " (" + _.greeting.language + ")"'

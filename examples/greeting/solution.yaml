@@ -1,15 +1,22 @@
 apiVersion: scafctl.io/v1
 kind: Solution
+
 metadata:
   name: goscript-greeting
   version: 0.1.0
+  displayName: Go Script Greeting Example
   description: Demonstrates the goscript provider by transforming static input data.
+  category: examples
+  tags:
+    - example
+    - goscript
+    - greeting
 
 bundle:
   plugins:
     - name: goscript
       kind: provider
-      version: 0.1.0
+      version: ">=0.1.0"
 
 spec:
   resolvers:
@@ -38,22 +45,22 @@ spec:
                 import "strings"
 
                 func Run(input map[string]interface{}) (interface{}, error) {
-                 name, _ := input["name"].(string)
-                 language, _ := input["language"].(string)
+                	name, _ := input["name"].(string)
+                	language, _ := input["language"].(string)
 
-                 topicValues, _ := input["topics"].([]interface{})
-                 topics := make([]string, 0, len(topicValues))
-                 for _, topic := range topicValues {
-                  if value, ok := topic.(string); ok {
-                   topics = append(topics, strings.ToUpper(value))
-                  }
-                 }
+                	topicValues, _ := input["topics"].([]interface{})
+                	topics := make([]string, 0, len(topicValues))
+                	for _, topic := range topicValues {
+                		if value, ok := topic.(string); ok {
+                			topics = append(topics, strings.ToUpper(value))
+                		}
+                	}
 
-                 return map[string]interface{}{
-                  "message": "Hello, " + strings.ToUpper(name) + "!",
-                  "language": strings.ToUpper(language),
-                  "topics": topics,
-                 }, nil
+                	return map[string]interface{}{
+                		"message":  "Hello, " + strings.ToUpper(name) + "!",
+                		"language": strings.ToUpper(language),
+                		"topics":   topics,
+                	}, nil
                 }
               data:
                 rslvr: input
