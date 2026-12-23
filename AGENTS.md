@@ -40,6 +40,7 @@ scafctl run solution -f examples/solution.yaml
 - `internal/goscript/provider.go`: `goscript.Plugin` implementation of the scafctl `ProviderPlugin` interface, schema definitions, Yaegi script execution, and `DescribeWhatIf`.
 - `internal/goscript/provider_test.go`: Unit tests and benchmarks for `goscript.Plugin`.
 - `actions.yaml`: Root scafctl Solution defining local and CI tasks.
+- `renovate.json`: Repository Renovate overrides capping `github.com/traefik/yaegi` to stable `v0.x` releases.
 - `examples/solution.yaml`: Minimal runnable example solution exercising the `goscript` provider.
 - `examples/greeting/solution.yaml`: Additional greeting transformation example solution.
 - `.github/workflows/ci.yaml`: Calls `oakwood-commons/.github/.github/workflows/go-ci.yml@v1` (`CI / DCO`, `CI / Lint`, `CI / Test`, `CI / Validate`).
