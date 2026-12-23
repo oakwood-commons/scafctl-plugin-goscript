@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "description": "Keep github.com/traefik/yaegi on stable v0.x while upstream yaegi/v2 remains experimental with an unstable API and Go-minor-locked stdlib export blobs",
+      "matchManagers": ["gomod"],
+      "matchPackageNames": [
+        "github.com/traefik/yaegi",
+        "github.com/traefik/yaegi/**"
+      ],
+      "allowedVersions": "/^v?0\\./"
+    }
+  ]
+}
